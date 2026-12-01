@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import 'sidebar_logout_button.dart';
 import 'sidebar_tile.dart';
 import 'sidebar_title.dart';
 
@@ -54,6 +55,14 @@ class AppSidebar extends StatelessWidget {
                 active: selectedIndex == index,
                 onTap: () => onElementSelected(index),
               ),
+            const Spacer(),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 10),
+              child: Divider(height: 1, thickness: 1, color: AppColors.divider),
+            ),
+            const SizedBox(height: 8),
+            const SidebarLogoutButton(),
+            const SizedBox(height: 8),
           ],
         ),
       ),
