@@ -13,6 +13,7 @@ class AddFacultyFormFields extends StatelessWidget {
     required this.fullNameController,
     required this.employeeIdController,
     required this.instituteIdController,
+    required this.instituteLocked,
     required this.emailController,
     required this.contactController,
     required this.department,
@@ -33,6 +34,7 @@ class AddFacultyFormFields extends StatelessWidget {
   final TextEditingController fullNameController;
   final TextEditingController employeeIdController;
   final TextEditingController instituteIdController;
+  final bool instituteLocked;
   final TextEditingController emailController;
   final TextEditingController contactController;
   final String department;
@@ -84,6 +86,7 @@ class AddFacultyFormFields extends StatelessWidget {
             textCapitalization: TextCapitalization.characters,
             textInputAction: TextInputAction.next,
             validator: instituteIdValidator,
+            readOnly: instituteLocked,
           ),
         ),
         AddFacultyField(

@@ -4,6 +4,7 @@ import '../../../../core/error/app_exception.dart';
 import '../../../../core/error/app_failure.dart';
 import '../../../../core/usecase/no_params.dart';
 import '../../../auth/domain/usecases/get_staff_authorizations_usecase.dart';
+import '../../../institute/presentation/controller/institute_scope_state.dart';
 import '../../domain/entity/staff_entity.dart';
 import '../../domain/usecases/delete_staff_usecase.dart';
 import '../../domain/usecases/get_staff_usecase.dart';
@@ -17,25 +18,33 @@ class StaffController extends AsyncNotifier<StaffState> {
     getStaffAuthorizationsUseCaseProvider,
     required Provider<UpdateStaffUseCase> updateStaffUseCaseProvider,
     required Provider<DeleteStaffUseCase> deleteStaffUseCaseProvider,
+    required Provider<InstituteScopeState?> instituteScopeProvider,
   }) : _getStaffUseCaseProvider = getStaffUseCaseProvider,
        _getStaffAuthorizationsUseCaseProvider =
            getStaffAuthorizationsUseCaseProvider,
        _updateStaffUseCaseProvider = updateStaffUseCaseProvider,
-       _deleteStaffUseCaseProvider = deleteStaffUseCaseProvider;
+       _deleteStaffUseCaseProvider = deleteStaffUseCaseProvider,
+       _instituteScopeProvider = instituteScopeProvider;
 
   final Provider<GetStaffUseCase> _getStaffUseCaseProvider;
   final Provider<GetStaffAuthorizationsUseCase>
   _getStaffAuthorizationsUseCaseProvider;
   final Provider<UpdateStaffUseCase> _updateStaffUseCaseProvider;
   final Provider<DeleteStaffUseCase> _deleteStaffUseCaseProvider;
+  final Provider<InstituteScopeState?> _instituteScopeProvider;
 
   @override
   Future<StaffState> build() async {
+    final scope = ref.watch(_instituteScopeProvider);
+    if (scope == null || !scope.canViewStaff) {
+      return const StaffState(members: []);
+    }
+
     final useCase = ref.watch(_getStaffUseCaseProvider);
     final authorizationsUseCase = ref.watch(
       _getStaffAuthorizationsUseCaseProvider,
     );
-    final entities = await _fetchStaff(useCase);
+    final entities = await _fetchStaff(useCase, scope.selectedInstituteId);
     final authorityLevels = await _fetchAuthorityLevels(authorizationsUseCase);
 
     return StaffState(members: _withAuthorityLevels(entities, authorityLevels));
@@ -54,6 +63,12 @@ class StaffController extends AsyncNotifier<StaffState> {
   }
 
   Future<void> refreshStaff() async {
+    final scope = ref.read(_instituteScopeProvider);
+    if (scope == null || !scope.canViewStaff) {
+      state = const AsyncData(StaffState(members: []));
+      return;
+    }
+
     final current = state.valueOrNull;
 
     state = current == null
@@ -66,7 +81,7 @@ class StaffController extends AsyncNotifier<StaffState> {
     );
 
     state = await AsyncValue.guard(() async {
-      final entities = await _fetchStaff(useCase);
+      final entities = await _fetchStaff(useCase, scope.selectedInstituteId);
       final authorityLevels = await _fetchAuthorityLevels(
         authorizationsUseCase,
       );
@@ -116,8 +131,11 @@ class StaffController extends AsyncNotifier<StaffState> {
     return null;
   }
 
-  Future<List<StaffEntity>> _fetchStaff(GetStaffUseCase useCase) async {
-    final result = await useCase(const NoParams());
+  Future<List<StaffEntity>> _fetchStaff(
+    GetStaffUseCase useCase,
+    String? instituteId,
+  ) async {
+    final result = await useCase(GetStaffParams(instituteId: instituteId));
 
     return result.fold(
       (failure) => throw AppUnknownException(message: failure.toString()),

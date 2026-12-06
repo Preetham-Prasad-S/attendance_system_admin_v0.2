@@ -1,6 +1,7 @@
 import '../../data/models/user_authorization_model.dart';
 
-const Set<String> adminAuthorityLevels = <String>{'super', 'admin'};
+const String superAuthorityLevel = 'super';
+const Set<String> adminAuthorityLevels = <String>{superAuthorityLevel, 'admin'};
 
 class UserAuthorizationEntity {
   const UserAuthorizationEntity({
@@ -19,6 +20,8 @@ class UserAuthorizationEntity {
     final level = authorityLevel;
     return level != null && adminAuthorityLevels.contains(level);
   }
+
+  bool get isSuperUser => authorityLevel == superAuthorityLevel;
 
   factory UserAuthorizationEntity.fromModel(UserAuthorizationModel model) {
     return UserAuthorizationEntity(

@@ -11,9 +11,11 @@ class StaffRepositoryImpl implements StaffRepository {
   final StaffRemoteDataSource remoteDataSource;
 
   @override
-  Future<Either<AppFailure, List<StaffEntity>>> getStaff() async {
+  Future<Either<AppFailure, List<StaffEntity>>> getStaff({
+    String? instituteId,
+  }) async {
     try {
-      final result = await remoteDataSource.getStaff();
+      final result = await remoteDataSource.getStaff(instituteId: instituteId);
       return Right(
         result.map((model) => StaffEntity.fromModel(model)).toList(),
       );
@@ -23,9 +25,12 @@ class StaffRepositoryImpl implements StaffRepository {
   }
 
   @override
-  Future<Either<AppFailure, StaffEntity>> getStaffById(String id) async {
+  Future<Either<AppFailure, StaffEntity?>> getStaffById(String id) async {
     try {
       final result = await remoteDataSource.getStaffById(id);
+
+      if (result == null) return const Right(null);
+
       return Right(StaffEntity.fromModel(result));
     } catch (error) {
       return Left(AppAuthFailure(message: error.toString()));

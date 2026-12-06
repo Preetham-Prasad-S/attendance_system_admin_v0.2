@@ -26,6 +26,17 @@ import '../features/staff/domain/usecases/update_staff_usecase.dart';
 import '../features/staff/presentation/controller/staff_controller.dart';
 import '../features/staff/presentation/controller/staff_state.dart';
 
+import '../features/institute/data/datasource/institute_remote_data_source.dart';
+import '../features/institute/data/datasource/institute_remote_data_source_impl.dart';
+import '../features/institute/data/repository/institute_repository_impl.dart';
+import '../features/institute/domain/repository/institute_repository.dart';
+import '../features/institute/domain/usecases/get_institute_by_key_usecase.dart';
+import '../features/institute/domain/usecases/get_institutes_usecase.dart';
+import '../features/institute/presentation/controller/institute_scope_controller.dart';
+import '../features/institute/presentation/controller/institute_scope_state.dart';
+
+import 'gateway/admin_session_provider.dart';
+
 final authStateChangesProvider = StreamProvider<supabase.AuthState>((
   ref,
 ) async* {
@@ -131,6 +142,51 @@ final deleteStaffUseCaseProvider = Provider<DeleteStaffUseCase>((ref) {
   return DeleteStaffUseCase(repository: ref.watch(staffRepositoryProvider));
 });
 
+final instituteRemoteDataSourceProvider = Provider<InstituteRemoteDataSource>((
+  ref,
+) {
+  return InstituteRemoteDataSourceImpl(
+    client: supabase.Supabase.instance.client,
+  );
+});
+
+final instituteRepositoryProvider = Provider<InstituteRepository>((ref) {
+  return InstituteRepositoryImpl(
+    remoteDataSource: ref.watch(instituteRemoteDataSourceProvider),
+  );
+});
+
+final getInstitutesUseCaseProvider = Provider<GetInstitutesUseCase>((ref) {
+  return GetInstitutesUseCase(
+    repository: ref.watch(instituteRepositoryProvider),
+  );
+});
+
+final getInstituteByKeyUseCaseProvider = Provider<GetInstituteByKeyUseCase>((
+  ref,
+) {
+  return GetInstituteByKeyUseCase(
+    repository: ref.watch(instituteRepositoryProvider),
+  );
+});
+
+final instituteScopeProvider =
+    AsyncNotifierProvider<InstituteScopeController, InstituteScopeState>(() {
+      return InstituteScopeController(
+        adminSessionProvider: adminSessionProvider,
+        getInstitutesUseCaseProvider: getInstitutesUseCaseProvider,
+        getInstituteByKeyUseCaseProvider: getInstituteByKeyUseCaseProvider,
+        getStaffByIdUseCaseProvider: getStaffByIdUseCaseProvider,
+        getStaffUseCaseProvider: getStaffUseCaseProvider,
+      );
+    });
+
+/// Resolved institute scope, available only once the admin session has been
+/// verified. Controllers consume this provider instead of the async wrapper.
+final instituteScopeSnapshotProvider = Provider<InstituteScopeState?>((ref) {
+  return ref.watch(instituteScopeProvider).valueOrNull;
+});
+
 final staffControllerProvider =
     AsyncNotifierProvider<StaffController, StaffState>(() {
       return StaffController(
@@ -139,5 +195,6 @@ final staffControllerProvider =
             getStaffAuthorizationsUseCaseProvider,
         updateStaffUseCaseProvider: updateStaffUseCaseProvider,
         deleteStaffUseCaseProvider: deleteStaffUseCaseProvider,
+        instituteScopeProvider: instituteScopeSnapshotProvider,
       );
     });

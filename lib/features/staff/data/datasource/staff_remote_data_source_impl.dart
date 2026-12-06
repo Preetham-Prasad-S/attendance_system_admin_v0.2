@@ -10,9 +10,12 @@ class StaffRemoteDataSourceImpl implements StaffRemoteDataSource {
   final SupabaseClient client;
 
   @override
-  Future<List<StaffModel>> getStaff() async {
+  Future<List<StaffModel>> getStaff({String? instituteId}) async {
     try {
-      final response = await client.from('staff').select();
+      final query = client.from('staff').select();
+      final response = instituteId == null
+          ? await query
+          : await query.eq('institute_id', instituteId);
 
       if (response.isEmpty) {
         return [];
@@ -27,13 +30,15 @@ class StaffRemoteDataSourceImpl implements StaffRemoteDataSource {
   }
 
   @override
-  Future<StaffModel> getStaffById(String id) async {
+  Future<StaffModel?> getStaffById(String id) async {
     try {
       final response = await client
           .from('staff')
           .select()
           .eq('id', id)
-          .single();
+          .maybeSingle();
+
+      if (response == null) return null;
 
       return StaffModel.fromJson(response);
     } catch (error) {

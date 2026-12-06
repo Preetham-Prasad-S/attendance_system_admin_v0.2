@@ -36,9 +36,23 @@ class _AddFacultyFormState extends ConsumerState<AddFacultyForm> {
 
   bool _isSaving = false;
   String? _errorMessage;
+  bool _instituteLocked = false;
 
   String get _authorityLevelLabel =>
       _authorityLevel == 'admin' ? 'Admin' : 'Staff';
+
+  @override
+  void initState() {
+    super.initState();
+
+    final scope = ref.read(instituteScopeProvider).valueOrNull;
+    final instituteId = scope?.selectedInstituteId;
+
+    if (scope == null || instituteId == null || instituteId.isEmpty) return;
+
+    _instituteIdController.text = instituteId;
+    _instituteLocked = !scope.isSuper;
+  }
 
   @override
   void dispose() {
@@ -198,6 +212,7 @@ class _AddFacultyFormState extends ConsumerState<AddFacultyForm> {
                     fullNameController: _fullNameController,
                     employeeIdController: _employeeIdController,
                     instituteIdController: _instituteIdController,
+                    instituteLocked: _instituteLocked,
                     emailController: _emailController,
                     contactController: _contactController,
                     department: _department,

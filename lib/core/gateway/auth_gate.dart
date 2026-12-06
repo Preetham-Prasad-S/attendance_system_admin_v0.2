@@ -6,9 +6,9 @@ import '../../features/auth/presentation/controller/auth_state.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_user_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
-import '../../shared/screens/base_screen.dart';
 import '../dependency_injection.dart';
 import 'admin_session_provider.dart';
+import 'institute_scope_gate.dart';
 
 class AuthGate extends ConsumerWidget {
   const AuthGate({super.key});
@@ -44,7 +44,7 @@ class AuthGate extends ConsumerWidget {
 
         return switch (adminSession) {
           AdminSessionChecking() => const SplashScreen(),
-          AdminSessionAuthorized() => const BaseScreen(),
+          AdminSessionAuthorized() => const InstituteScopeGate(),
           AdminSessionDenied(:final message) => LoginScreen(
             errorMessage: message,
           ),

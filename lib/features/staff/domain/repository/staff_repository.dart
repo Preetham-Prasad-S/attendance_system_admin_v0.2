@@ -4,9 +4,9 @@ import '../../../../core/error/app_failure.dart';
 import '../../domain/entity/staff_entity.dart';
 
 abstract interface class StaffRepository {
-  Future<Either<AppFailure, List<StaffEntity>>> getStaff();
+  Future<Either<AppFailure, List<StaffEntity>>> getStaff({String? instituteId});
 
-  Future<Either<AppFailure, StaffEntity>> getStaffById(String id);
+  Future<Either<AppFailure, StaffEntity?>> getStaffById(String id);
 
   Future<Either<AppFailure, StaffEntity?>> getStaffByIdentifier(
     String identifier,

@@ -1,9 +1,9 @@
 import '../models/staff_model.dart';
 
 abstract interface class StaffRemoteDataSource {
-  Future<List<StaffModel>> getStaff();
+  Future<List<StaffModel>> getStaff({String? instituteId});
 
-  Future<StaffModel> getStaffById(String id);
+  Future<StaffModel?> getStaffById(String id);
 
   Future<StaffModel?> getStaffByIdentifier(String identifier);
 
