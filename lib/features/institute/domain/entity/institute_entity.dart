@@ -11,6 +11,15 @@ class InstituteEntity {
   final String name;
   final String instituteId;
 
+  /// A safe, always-visible label. Falls back to the institute id (then the
+  /// database id) so an institute with a blank name never renders as an empty
+  /// row the user cannot identify.
+  String get displayName {
+    if (name.trim().isNotEmpty) return name;
+    if (instituteId.trim().isNotEmpty) return instituteId;
+    return id;
+  }
+
   factory InstituteEntity.fromModel(InstituteModel model) => InstituteEntity(
     id: model.id,
     name: model.name,

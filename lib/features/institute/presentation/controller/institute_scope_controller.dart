@@ -47,9 +47,9 @@ class InstituteScopeController extends AsyncNotifier<InstituteScopeState> {
     final getStaffById = ref.watch(_getStaffByIdUseCaseProvider);
     final getStaff = ref.watch(_getStaffUseCaseProvider);
 
-    final institutes = isSuper
+    final (institutes, directoryAvailable) = isSuper
         ? await _loadInstitutes(getInstitutes, getStaff)
-        : const <InstituteEntity>[];
+        : (const <InstituteEntity>[], true);
     final homeInstitute = await _resolveHomeInstitute(
       authorization.userStaffId,
       getStaffById,
@@ -63,6 +63,7 @@ class InstituteScopeController extends AsyncNotifier<InstituteScopeState> {
       selectedInstitute: isSuper
           ? (institutes.isNotEmpty ? institutes.first : null)
           : homeInstitute,
+      instituteDirectoryAvailable: directoryAvailable,
     );
   }
 
@@ -74,7 +75,7 @@ class InstituteScopeController extends AsyncNotifier<InstituteScopeState> {
     state = AsyncData(current.copyWith(selectedInstitute: institute));
   }
 
-  Future<List<InstituteEntity>> _loadInstitutes(
+  Future<(List<InstituteEntity>, bool)> _loadInstitutes(
     GetInstitutesUseCase getInstitutes,
     GetStaffUseCase getStaff,
   ) async {
@@ -99,8 +100,13 @@ class InstituteScopeController extends AsyncNotifier<InstituteScopeState> {
       byKey[_instituteKey(institute)] = institute;
     }
 
-    return byKey.values.toList()
-      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    final sorted = byKey.values.toList()
+      ..sort(
+        (a, b) =>
+            a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()),
+      );
+
+    return (sorted, tableInstitutes.isNotEmpty);
   }
 
   String _instituteKey(InstituteEntity institute) =>

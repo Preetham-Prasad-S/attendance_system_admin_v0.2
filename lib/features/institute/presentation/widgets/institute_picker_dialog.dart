@@ -63,6 +63,8 @@ class InstitutePickerDialog extends ConsumerWidget {
                       },
                     ),
             ),
+            if (scope != null && !scope.instituteDirectoryAvailable)
+              const _InstituteDirectoryNote(),
           ],
         ),
       ),
@@ -171,7 +173,7 @@ class _InstituteOption extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      institute.name,
+                      institute.displayName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -234,6 +236,46 @@ class _EmptyInstituteList extends StatelessWidget {
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: AppColors.navy,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InstituteDirectoryNote extends StatelessWidget {
+  const _InstituteDirectoryNote();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      decoration: BoxDecoration(
+        color: AppColors.warningSoft,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.info_outline_rounded,
+            size: 14,
+            color: AppColors.warning,
+          ),
+          const SizedBox(width: 8),
+          const Expanded(
+            child: Text(
+              'Some institutes aren’t listed because they aren’t visible to '
+              'your account. Your database admin can grant read access to the '
+              'institute table.',
+              style: TextStyle(
+                fontSize: 10,
+                height: 1.3,
+                fontWeight: FontWeight.w500,
+                color: AppColors.warning,
+              ),
             ),
           ),
         ],

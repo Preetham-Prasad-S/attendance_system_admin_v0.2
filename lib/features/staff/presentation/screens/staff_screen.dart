@@ -17,6 +17,11 @@ class StaffScreen extends ConsumerWidget {
     final staffAsync = ref.watch(staffControllerProvider);
     final controller = ref.read(staffControllerProvider.notifier);
     final staffState = staffAsync.valueOrNull;
+    final instituteName = ref
+        .watch(instituteScopeProvider)
+        .valueOrNull
+        ?.selectedInstitute
+        ?.displayName;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(0, 12, 12, 12),
@@ -57,7 +62,7 @@ class StaffScreen extends ConsumerWidget {
               staffAsync.when(
                 data: (data) {
                   if (data.members.isEmpty) {
-                    return const _NoStaffCreated();
+                    return _NoStaffInInstitute(instituteName: instituteName);
                   }
 
                   return FacultyTable(members: data.visibleMembers);
@@ -76,21 +81,46 @@ class StaffScreen extends ConsumerWidget {
   }
 }
 
-class _NoStaffCreated extends StatelessWidget {
-  const _NoStaffCreated();
+class _NoStaffInInstitute extends StatelessWidget {
+  const _NoStaffInInstitute({this.instituteName});
+
+  final String? instituteName;
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 48),
+    final name = instituteName?.trim();
+    final hasName = name != null && name.isNotEmpty;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
       child: Center(
-        child: Text(
-          'No staff created',
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: AppColors.muted,
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.groups_outlined, size: 30, color: AppColors.muted),
+            const SizedBox(height: 10),
+            Text(
+              hasName ? 'No staff in $name yet' : 'No staff created',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.navy,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              hasName
+                  ? 'This institute has no members. Add faculty to see them here.'
+                  : 'Add faculty to see them here.',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+                color: AppColors.muted,
+              ),
+            ),
+          ],
         ),
       ),
     );
